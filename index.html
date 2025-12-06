@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>키미 Memory Keeper</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="assets/icons/icon.png">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        /* --- styles/main.css --- */
+        :root {
+            --color-primary: #4A7C59;
+            /* Warm Sage Green */
+            --color-primary-dark: #355E3F;
+            --color-secondary: #D4AF37;
+            /* Soft Gold/Brass */
+            --color-bg: #FAF9F6;
+            /* Off-white / Cream */
+            --color-surface: #FFFFFF;
+            --color-text: #2C3E50;
+            /* Dark Slate */
+            --color-text-light: #596E79;
+            --color-danger: #E74C3C;
+            --color-success: #27AE60;
+
+            --spacing-xs: 4px;
+            --spacing-sm: 8px;
+            --spacing-md: 16px;
+            --spacing-lg: 24px;
+            --spacing-xl: 32px;
+
+            --border-radius-sm: 8px;
+            --border-radius-md: 12px;
+            --border-radius-lg: 20px;
+
+            --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.1);
+
+            --font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            line-height: 1.5;
+            font-size: 16px;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--color-primary-dark);
+            margin-bottom: var(--spacing-md);
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--color-primary);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--color-text);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        p {
+            font-size: 1.1rem;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .app-container {
+            max-width: 600px;
+            margin: 0 auto;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--color-bg);
+            position: relative;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: var(--spacing-md);
+            padding-bottom: 80px;
+            overflow-y: auto;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: var(--spacing-md) var(--spacing-lg);
+            border: none;
+            border-radius: var(--border-radius-md);
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .btn:active {
+            opacity: 0.8;
+        }
+
+        .btn-primary {
+            background-color: var(--color-primary);
+            color: white;
+            width: 100%;
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-secondary {
+            background-color: white;
+            color: var(--color-primary);
+            border: 2px solid var(--color-primary);
+            width: 100%;
+        }
+
+        .btn-icon {
+            background: none;
+            color: inherit;
+            padding: var(--spacing-sm);
+        }
+
+        /* Inputs */
+        .input-group {
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .label {
+            display: block;
+            margin-bottom: var(--spacing-sm);
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .input {
+            width: 100%;
+            padding: var(--spacing-md);
+            border: 2px solid #ddd;
+            border-radius: var(--border-radius-md);
+            font-size: 1.2rem;
+            background-color: white;
+        }
+
+        .input:focus {
+            border-color: var(--color-primary);
+            outline: none;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--color-surface);
+            border-radius: var(--border-radius-md);
+            padding: var(--spacing-md);
+            margin-bottom: var(--spacing-md);
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 70px;
+            background: white;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+            z-index: 1000;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            color: var(--color-text-light);
+            font-size: 0.9rem;
+            padding: var(--spacing-xs);
+            flex: 1;
+        }
+
+        .nav-item.active {
+            color: var(--color-primary);
+            font-weight: 600;
+        }
+
+        .nav-icon {
+            width: 24px;
+            height: 24px;
+            margin-bottom: 2px;
+        }
+
+        /* Utilities */
+        .hidden {
+            display: none !important;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .mt-lg {
+            margin-top: var(--spacing-lg);
+        }
+
+        /* Weather Widget */
+        .weather-widget {
+            background: linear-gradient(135deg, #a8e6cf 0%, #dcedc1 100%);
+            color: #2c3e50;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="app" class="app-container">
+        <!-- View Container -->
+        <main id="main-content" class="main-content">
+            <!-- Dynamic Content will be injected here -->
+        </main>
+
+        <!-- Bottom Navigation (Hidden on Onboarding) -->
+        <nav id="bottom-nav" class="bottom-nav hidden">
+            <a href="#home" class="nav-item" data-page="home">
+                <i data-lucide="home" class="nav-icon"></i>
+                <span>홈</span>
+            </a>
+            <a href="#schedule" class="nav-item" data-page="schedule">
+                <i data-lucide="calendar" class="nav-icon"></i>
+                <span>스케줄</span>
+            </a>
+            <a href="#shopping" class="nav-item" data-page="shopping">
+                <i data-lucide="shopping-cart" class="nav-icon"></i>
+                <span>장보기</span>
+            </a>
+            <a href="#bucketlist" class="nav-item" data-page="bucketlist">
+                <i data-lucide="heart" class="nav-icon"></i>
+                <span>버킷리스트</span>
+            </a>
+        </nav>
+    </div>
+
+    <!-- --- SCRIPTS --- -->
+
+    <script>
+        /* --- js/store.js --- */
+        window.KeeMe = window.KeeMe || {};
+        window.KeeMe.Pages = {};
+        (function () {
+            class Store {
+                constructor() {
+                    this.keySettings = 'keeme_settings';
+                    this.keyTodos = 'keeme_todos';
+                    this.keySchedule = 'keeme_schedule';
+                    this.keyShopping = 'keeme_shopping';
+                    this.keyBucket = 'keeme_bucket';
+                    this.state = {
+                        user: this.load(this.keySettings),
+                        todos: this.load(this.keyTodos) || this.getInitialTodos(),
+                        schedule: this.load(this.keySchedule) || [],
+                        shopping: this.load(this.keyShopping) || [],
+                        bucket: this.load(this.keyBucket) || []
+                    };
+                    this.checkDailyReset();
+                }
+                load(key) {
+                    try {
+                        const data = localStorage.getItem(key);
+                        return data ? JSON.parse(data) : null;
+                    } catch (e) {
+                        console.error('Load error', e);
+                        return null;
+                    }
+                }
+                save(key, data) {
+                    try {
+                        localStorage.setItem(key, JSON.stringify(data));
+                    } catch (e) {
+                        console.error('Save error', e);
+                    }
+                }
+                saveUser(user) {
+                    this.state.user = user;
+                    this.save(this.keySettings, user);
+                }
+                getUser() {
+                    return this.state.user;
+                }
+                getInitialTodos() {
+                    return {
+                        date: new Date().toDateString(),
+                        items: [
+                            { id: 't1', text: '아침 약 먹기 💊', done: false, type: 'fixed' },
+                            { id: 't2', text: '6천보 걷기 🏃', done: false, type: 'fixed' },
+                            { id: 't3', text: '물 8잔 마시기 💧', done: false, type: 'fixed' },
+                            { id: 't4', text: '저녁 약 먹기 💊', done: false, type: 'fixed' },
+                            { id: 'c1', text: '', placeholder: '직접 입력 (예: 혈압 체크)', done: false, type: 'custom' },
+                            { id: 'c2', text: '', placeholder: '직접 입력 (예: 스트레칭)', done: false, type: 'custom' },
+                        ]
+                    };
+                }
+                checkDailyReset() {
+                    const today = new Date().toDateString();
+                    if (this.state.todos.date !== today) {
+                        const newTodos = this.getInitialTodos();
+                        this.state.todos = newTodos;
+                        this.save(this.keyTodos, newTodos);
+                    }
+                }
+                toggleTodo(id) {
+                    const item = this.state.todos.items.find(i => i.id === id);
+                    if (item) {
+                        item.done = !item.done;
+                        this.save(this.keyTodos, this.state.todos);
+                    }
+                }
+                updateTodoText(id, newText) {
+                    const item = this.state.todos.items.find(i => i.id === id);
+                    if (item) {
+                        item.text = newText;
+                        this.save(this.keyTodos, this.state.todos);
+                    }
+                }
+                getTodos() { return this.state.todos.items; }
+                addSchedule(event) {
+                    const existingIdx = this.state.schedule.findIndex(e => e.id === event.id);
+                    if (existingIdx >= 0) {
+                        this.state.schedule[existingIdx] = event;
+                    } else {
+                        this.state.schedule.push(event);
+                    }
+                    this.state.schedule.sort((a, b) => new Date(a.date + ' ' + a.time) - new Date(b.date + ' ' + b.time));
+                    this.save(this.keySchedule, this.state.schedule);
+                }
+                getSchedule() { return this.state.schedule; }
+                getShoppingList() { return this.state.shopping; }
+                addShoppingItem(item) {
+                    this.state.shopping.push(item);
+                    this.save(this.keyShopping, this.state.shopping);
+                }
+                toggleShoppingItem(id) {
+                    const item = this.state.shopping.find(i => i.id === id);
+                    if (item) {
+                        item.done = !item.done;
+                        this.save(this.keyShopping, this.state.shopping);
+                    }
+                }
+                deleteShoppingItem(id) {
+                    this.state.shopping = this.state.shopping.filter(i => i.id !== id);
+                    this.save(this.keyShopping, this.state.shopping);
+                }
+            }
+            window.KeeMe.Store = new Store();
+        })();
+
+        /* --- js/utils/weather.js --- */
+        (function () {
+            window.KeeMe.Weather = {
+                async getLatLonFromZip(zipcode) {
+                    try {
+                        const res = await fetch(`https://api.zippopotam.us/us/${zipcode}`);
+                        if (res.ok) {
+                            const data = await res.json();
+                            return { lat: data.places[0].latitude, lon: data.places[0].longitude, name: data.places[0]['place name'] };
+                        }
+                    } catch (e) { }
+                    try {
+                        const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${zipcode}&count=1&language=ko&format=json`);
+                        const data = await res.json();
+                        if (data.results && data.results.length > 0) {
+                            return { lat: data.results[0].latitude, lon: data.results[0].longitude, name: data.results[0].name };
+                        }
+                    } catch (e) { console.error('Geocoding failed', e); }
+                    return null;
+                },
+                async getWeather(lat, lon, unit) {
+                    const tempUnit = unit === 'F' ? 'fahrenheit' : 'celsius';
+                    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=weathercode,temperature_2m_max,temperature_2m_min&hourly=temperature_2m,weathercode&current_weather=true&temperature_unit=${tempUnit}&timezone=auto`;
+                    try {
+                        const res = await fetch(url);
+                        return await res.json();
+                    } catch (e) { return null; }
+                },
+                getWeatherIcon(code) {
+                    if (code === 0) return { icon: 'sun', text: '맑음' };
+                    if (code >= 1 && code <= 3) return { icon: 'cloud', text: '구름 조금' };
+                    if (code >= 45 && code <= 48) return { icon: 'cloud-fog', text: '안개' };
+                    if (code >= 51 && code <= 55) return { icon: 'cloud-drizzle', text: '이슬비' };
+                    if (code >= 61 && code <= 65) return { icon: 'cloud-rain', text: '비' };
+                    if (code >= 71 && code <= 77) return { icon: 'snowflake', text: '눈' };
+                    if (code >= 80 && code <= 82) return { icon: 'cloud-rain', text: '소나기' };
+                    if (code >= 95 && code <= 99) return { icon: 'cloud-lightning', text: '천둥번개' };
+                    return { icon: 'sun', text: '맑음' };
+                }
+            };
+        })();
+
+        /* --- js/utils/demo_runner.js --- */
+        (function () {
+            class AutoDemoRunner {
+                constructor() { this.cursor = null; this.isPlaying = false; }
+                async start() {
+                    if (this.isPlaying) return;
+                    this.isPlaying = true;
+                    this.createCursor();
+                    await this.wait(1000);
+                    this.showTooltip('안녕하세요! 지금부터 키미 사용법을 보여드릴게요.');
+                    await this.wait(3000);
+                    await this.moveTo('#nickname');
+                    this.showTooltip('먼저 할아버님의 별명을 적어주세요.');
+                    await this.type('#nickname', '홍길동');
+                    await this.wait(1000);
+                    await this.moveTo('#zipcode');
+                    this.showTooltip('사시는 곳의 우편번호를 적으면 날씨를 알려드려요.');
+                    await this.type('#zipcode', '03000');
+                    await this.wait(1000);
+                    const btnStart = document.querySelector('#onboarding-form button[type="submit"]');
+                    await this.moveToElement(btnStart);
+                    this.showTooltip('이제 시작하기 버튼을 눌러볼까요?');
+                    await this.click(btnStart);
+                    await this.wait(3000);
+                    const firstTodo = document.querySelector('.todo-item');
+                    if (firstTodo) {
+                        await this.moveToElement(firstTodo);
+                        this.showTooltip('매일 챙겨야 할 약이나 운동은 터치해서 완료하세요! 참 잘하셨어요.');
+                        await this.wait(2000);
+                        await this.click(firstTodo);
+                        await this.wait(1500);
+                        this.hideTooltip();
+                    }
+                    const navSchedule = document.querySelector('a[data-page="schedule"]');
+                    await this.moveToElement(navSchedule);
+                    this.showTooltip('중요한 약속은 스케줄에 적어두세요.');
+                    await this.click(navSchedule);
+                    await this.wait(2000);
+                    const btnAdd = document.getElementById('btn-add-schedule');
+                    await this.moveToElement(btnAdd);
+                    await this.click(btnAdd);
+                    await this.wait(1000);
+                    this.hideTooltip();
+                    await this.moveTo('#sch-place');
+                    await this.type('#sch-place', '서울은행 본점');
+                    await this.wait(500);
+                    await this.moveTo('#sch-memo');
+                    await this.type('#sch-memo', '연금 통장 정리');
+                    await this.wait(500);
+                    const btnSave = document.getElementById('btn-save-schedule');
+                    await this.moveToElement(btnSave);
+                    await this.click(btnSave);
+                    await this.wait(2000);
+                    const navShop = document.querySelector('a[data-page="shopping"]');
+                    await this.moveToElement(navShop);
+                    this.showTooltip('장볼 것도 미리 적어두면 잊어버리지 않아요.');
+                    await this.click(navShop);
+                    await this.wait(2000);
+                    await this.moveTo('#shop-input');
+                    await this.type('#shop-input', '맥심 믹스커피');
+                    await this.moveTo('#shop-price');
+                    await this.type('#shop-price', '1박스');
+                    await this.wait(500);
+                    const btnAddShop = document.getElementById('btn-add-shop');
+                    await this.moveToElement(btnAddShop);
+                    await this.click(btnAddShop);
+                    await this.wait(2000);
+                    this.hideTooltip();
+                    this.showTooltip('어때요? 참 쉽죠? 이제 직접 해보세요! 😊');
+                    await this.wait(4000);
+                    this.cleanup();
+                    window.location.reload();
+                }
+                createCursor() {
+                    const cursor = document.createElement('div');
+                    cursor.id = 'demo-cursor';
+                    cursor.innerHTML = '👆';
+                    cursor.style.position = 'fixed';
+                    cursor.style.zIndex = '9999';
+                    cursor.style.fontSize = '40px';
+                    cursor.style.pointerEvents = 'none';
+                    cursor.style.transition = 'all 0.8s ease-in-out';
+                    cursor.style.left = '50%';
+                    cursor.style.top = '50%';
+                    cursor.style.dropShadow = '2px 4px 6px rgba(0,0,0,0.3)';
+                    document.body.appendChild(cursor);
+                    this.cursor = cursor;
+                }
+                showTooltip(text) {
+                    let tt = document.getElementById('demo-tooltip');
+                    if (!tt) {
+                        tt = document.createElement('div');
+                        tt.id = 'demo-tooltip';
+                        tt.style.position = 'fixed';
+                        tt.style.top = '30%';
+                        tt.style.left = '50%';
+                        tt.style.transform = 'translate(-50%, -50%)';
+                        tt.style.background = 'rgba(0, 50, 0, 0.9)';
+                        tt.style.color = '#fff';
+                        tt.style.padding = '20px 30px';
+                        tt.style.borderRadius = '20px';
+                        tt.style.zIndex = '10000';
+                        tt.style.fontSize = '1.3rem';
+                        tt.style.fontWeight = 'bold';
+                        tt.style.boxShadow = '0 10px 25px rgba(0,0,0,0.3)';
+                        tt.style.textAlign = 'center';
+                        tt.style.border = '2px solid #D4AF37';
+                        document.body.appendChild(tt);
+                    }
+                    tt.textContent = text;
+                    tt.style.display = 'block';
+                    this.speak(text);
+                }
+                speak(text) {
+                    if ('speechSynthesis' in window) {
+                        window.speechSynthesis.cancel();
+                        const utterance = new SpeechSynthesisUtterance(text);
+                        utterance.lang = 'ko-KR';
+                        utterance.rate = 0.9;
+                        utterance.pitch = 1.0;
+                        window.speechSynthesis.speak(utterance);
+                    }
+                }
+                hideTooltip() {
+                    const tt = document.getElementById('demo-tooltip');
+                    if (tt) tt.style.display = 'none';
+                }
+                async moveTo(selector) { const el = document.querySelector(selector); if (el) await this.moveToElement(el); }
+                async moveToElement(el) {
+                    const rect = el.getBoundingClientRect();
+                    const x = rect.left + rect.width / 2;
+                    const y = rect.top + rect.height / 2;
+                    this.cursor.style.left = `${x}px`;
+                    this.cursor.style.top = `${y}px`;
+                    await this.wait(1000);
+                }
+                async click(el) {
+                    this.cursor.style.transform = 'scale(0.8)';
+                    await this.wait(100);
+                    this.cursor.style.transform = 'scale(1)';
+                    el.click();
+                    await this.wait(500);
+                }
+                async type(selector, text) {
+                    const el = document.querySelector(selector);
+                    el.focus();
+                    el.value = '';
+                    for (let char of text) {
+                        el.value += char;
+                        el.dispatchEvent(new Event('input', { bubbles: true }));
+                        await this.wait(100);
+                    }
+                }
+                wait(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+                cleanup() {
+                    if (this.cursor) this.cursor.remove();
+                    const tt = document.getElementById('demo-tooltip');
+                    if (tt) tt.remove();
+                    this.isPlaying = false;
+                }
+            }
+            window.KeeMe.Demo = new AutoDemoRunner();
+        })();
+
+        /* --- js/pages/onboarding.js --- */
+        window.KeeMe.Pages.Onboarding = {
+            render: () => `
+        <div class="onboarding-container fade-in">
+          <div class="text-center" style="margin-top: 40px; margin-bottom: 40px;">
+            <h1 style="color: var(--color-primary); font-size: 2rem;">키미<br>Memory Keeper</h1>
+            <p style="color: var(--color-text-light);">소중한 기억을 지켜드려요</p>
+          </div>
+          <div class="card">
+            <h2 class="text-center">환영합니다! 👋</h2>
+            <p class="text-center" style="margin-bottom: 20px;">시작하기 전에 몇 가지 정보가 필요해요.</p>
+            <form id="onboarding-form">
+              <div class="input-group">
+                <label class="label">닉네임 (별명)</label>
+                <input type="text" id="nickname" class="input" placeholder="예: 할무니, 멋쟁이" required>
+              </div>
+              <div class="input-group">
+                <label class="label">사시는 곳 우편번호 (Zipcode)</label>
+                <input type="number" id="zipcode" class="input" placeholder="예: 90210" required>
+              </div>
+              <div class="input-group">
+                <label class="label">태어난 계절 (생일달)</label>
+                <select id="birthMonth" class="input">
+                   ${Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}">${i + 1}월</option>`).join('')}
+                </select>
+              </div>
+              <div class="input-group">
+                <label class="label">온도 단위</label>
+                <div style="display: flex; gap: 10px;">
+                  <label style="flex: 1; text-align: center; padding: 10px; border: 2px solid #ddd; border-radius: 8px;">
+                    <input type="radio" name="tempUnit" value="C" checked> 섭씨 (℃)
+                  </label>
+                  <label style="flex: 1; text-align: center; padding: 10px; border: 2px solid #ddd; border-radius: 8px;">
+                    <input type="radio" name="tempUnit" value="F"> 화씨 (℉)
+                  </label>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary mt-lg">시작하기</button>
+              <div style="margin-top: 30px; text-align: center;">
+                <p style="color: #888; margin-bottom: 10px;">사용법이 궁금하신가요?</p>
+                <button type="button" id="btn-auto-demo" class="btn btn-secondary" style="font-size: 1rem; padding: 10px 20px;">
+                  🎬 홍길동님의 첫 사용 함께 보기 (자동실행)
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      `,
+            init: () => {
+                const form = document.getElementById('onboarding-form');
+                form.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const nickname = document.getElementById('nickname').value;
+                    const zipcode = document.getElementById('zipcode').value;
+                    const birthMonth = document.getElementById('birthMonth').value;
+                    const tempUnit = document.querySelector('input[name="tempUnit"]:checked').value;
+                    if (nickname && zipcode) {
+                        window.KeeMe.Store.saveUser({ nickname, zipcode, birthMonth, tempUnit, joinedDate: new Date().toISOString() });
+                        window.location.hash = 'home';
+                    }
+                });
+                const btnDemo = document.getElementById('btn-auto-demo');
+                if (btnDemo) {
+                    btnDemo.addEventListener('click', () => {
+                        if (window.KeeMe.Demo) window.KeeMe.Demo.start();
+                    });
+                }
+                if (window.renderIcons) window.renderIcons();
+            }
+        };
+
+        /* --- js/pages/home.js --- */
+        window.KeeMe.Pages.Home = {
+            render: () => {
+                const user = window.KeeMe.Store.getUser();
+                const todos = window.KeeMe.Store.getTodos();
+                return `
+          <div class="home-container fade-in">
+            <header style="margin-bottom: 20px;">
+              <h1 style="margin-bottom: 5px;">안녕하세요, ${user.nickname}님! 😊</h1>
+              <p style="color: var(--color-text-light); font-size: 1rem;" id="current-date"></p>
+            </header>
+            <div id="weather-widget" class="card weather-widget">
+              <div class="text-center">날씨 정보를 불러오는 중...</div>
+            </div>
+            <div class="section" style="margin-bottom: 30px;">
+              <h2>✅ 오늘 꼭 해야 할 일</h2>
+              <div id="todo-list">
+                ${todos.map(todo => `
+                  <div class="card todo-item" data-id="${todo.id}" data-type="${todo.type}" style="display: flex; align-items: center; padding: 15px;">
+                    <div class="todo-check" style="margin-right: 15px; cursor: pointer;">
+                      ${((todo.type === 'custom' && !todo.text) ? '<i data-lucide="edit-3" color="#aaa"></i>' : (todo.done
+                        ? `<i data-lucide="check-circle" color="var(--color-primary)" fill="#e8f5e9"></i>`
+                        : `<i data-lucide="circle" color="#ccc"></i>`))}
+                    </div>
+                    <div style="flex: 1;">
+                      ${todo.type === 'fixed'
+                        ? `<span style="font-size: 1.1rem; text-decoration: ${todo.done ? 'line-through' : 'none'}; color: ${todo.done ? '#aaa' : 'inherit'}; cursor: pointer;">${todo.text}</span>`
+                        : `<input type="text" class="input-custom-todo" data-id="${todo.id}" value="${todo.text}" placeholder="${todo.placeholder}" 
+                            style="width: 100%; border: none; font-size: 1.1rem; background: transparent; text-decoration: ${todo.done ? 'line-through' : 'none'}; color: ${todo.done ? '#aaa' : '#333'};" 
+                            ${todo.done ? 'disabled' : ''}>`
+                    }
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+            <div class="section">
+              <h2>📅 오늘의 일정</h2>
+              <div id="schedule-preview">
+                <p class="text-center" style="color: #888; padding: 20px;">오늘 예정된 일정이 없어요.</p>
+              </div>
+              <button class="btn btn-secondary mt-lg" onclick="window.location.hash='schedule'">
+                일정 전체 보기 / 추가하기
+              </button>
+              <div style="margin-top: 40px; text-align: center; border-top: 1px solid #eee; padding-top: 20px;">
+                 <button id="btn-reset-app" style="background: none; border: none; color: #999; text-decoration: underline; cursor: pointer;">
+                   앱 초기화 (처음으로 돌아가기)
+                 </button>
+                 <p style="color: #ccc; font-size: 0.8rem; margin-top: 10px;">ver 3.1 (Unified)</p>
+              </div>
+            </div>
+          </div>
+        `;
+            },
+            init: async () => {
+                const user = window.KeeMe.Store.getUser();
+                setTimeout(() => {
+                    const btnReset = document.getElementById('btn-reset-app');
+                    if (btnReset) {
+                        btnReset.addEventListener('click', () => {
+                            if (confirm('정말로 모든 데이터를 지우고 처음으로 돌아가시겠습니까?')) {
+                                localStorage.clear();
+                                window.location.reload();
+                            }
+                        });
+                    }
+                }, 500);
+                const today = new Date();
+                document.getElementById('current-date').textContent = today.toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' });
+                const weatherWidget = document.getElementById('weather-widget');
+                if (user.zipcode) {
+                    if (!window.weatherCache || (Date.now() - window.weatherCache.time > 1000 * 60 * 60)) {
+                        const location = await window.KeeMe.Weather.getLatLonFromZip(user.zipcode);
+                        if (location) {
+                            const weather = await window.KeeMe.Weather.getWeather(location.lat, location.lon, user.tempUnit);
+                            if (weather) window.weatherCache = { time: Date.now(), data: weather, location: location };
+                        }
+                    }
+                    if (window.weatherCache) {
+                        const w = window.weatherCache.data;
+                        const current = w.current_weather;
+                        const iconInfo = window.KeeMe.Weather.getWeatherIcon(current.weathercode);
+                        weatherWidget.innerHTML = `
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div style="display: flex; align-items: center;">
+                  <i data-lucide="${iconInfo.icon}" size="48" style="margin-right: 15px;"></i>
+                  <div>
+                    <div style="font-size: 2rem; font-weight: bold;">${current.temperature}°</div>
+                    <div>${iconInfo.text}</div>
+                  </div>
+                </div>
+                <div style="text-align: right; font-size: 0.9rem;">
+                  <div>${window.weatherCache.location.name}</div>
+                </div>
+              </div>
+            `;
+                        if (window.renderIcons) window.renderIcons();
+                    } else {
+                        weatherWidget.textContent = '날씨 정보를 가져올 수 없습니다.';
+                    }
+                }
+                document.querySelectorAll('.todo-item').forEach(item => {
+                    const type = item.dataset.type;
+                    if (type === 'fixed') {
+                        item.addEventListener('click', () => toggleTodo(item.dataset.id));
+                    } else {
+                        const input = item.querySelector('input');
+                        const checkBtn = item.querySelector('.todo-check');
+                        input.addEventListener('input', (e) => {
+                            window.KeeMe.Store.updateTodoText(item.dataset.id, e.target.value);
+                        });
+                        input.addEventListener('blur', () => {
+                            if (input.value.trim()) window.KeeMe.Router.handleRoute();
+                        });
+                        checkBtn.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            if (input.value.trim()) {
+                                toggleTodo(item.dataset.id);
+                            } else {
+                                input.focus();
+                            }
+                        });
+                        input.addEventListener('click', (e) => e.stopPropagation());
+                    }
+                });
+                function toggleTodo(id) {
+                    window.KeeMe.Store.toggleTodo(id);
+                    window.KeeMe.Router.handleRoute();
+                }
+                const schedule = window.KeeMe.Store.getSchedule();
+                const todayStr = new Date().toISOString().split('T')[0];
+                const todayEvents = schedule.filter(s => s.date === todayStr);
+                if (todayEvents.length > 0) {
+                    document.getElementById('schedule-preview').innerHTML = todayEvents.map(evt => `
+            <div class="card" style="border-left: 5px solid var(--color-primary); padding: 15px;">
+              <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                 <div>
+                    <div style="font-weight: bold; font-size: 1.2rem;">${evt.time}</div>
+                    <div style="font-size: 1rem; margin-top: 5px;">${evt.place || '장소 미정'}</div>
+                 </div>
+                 <div style="font-size: 1rem; color: #555; background: #eee; padding: 5px 10px; border-radius: 8px;">
+                    ${evt.memo}
+                 </div>
+              </div>
+            </div>
+          `).join('');
+                }
+                if (window.renderIcons) window.renderIcons();
+            }
+        };
+
+        /* --- js/pages/schedule.js --- */
+        window.KeeMe.Pages.Schedule = {
+            render: () => `
+        <div class="schedule-container fade-in">
+          <h2 style="margin-bottom: 20px;">일정 관리 🗓️</h2>
+          <button id="btn-add-schedule" class="btn btn-secondary" style="margin-bottom: 20px;">
+            <i data-lucide="plus" style="margin-right: 5px;"></i> 새 일정 추가하기
+          </button>
+          <div id="add-schedule-form" class="card hidden" style="background: #fdfdfd; border: 2px solid var(--color-primary);">
+            <h3 class="text-center" id="form-title">새 일정 적기</h3>
+            <input type="hidden" id="sch-id">
+            <div class="input-group">
+              <label class="label">날짜</label>
+              <input type="date" id="sch-date" class="input" required>
+            </div>
+            <div class="input-group">
+              <label class="label">시간</label>
+              <div style="display: flex; gap: 10px;">
+                <select id="sch-ampm" class="input" style="flex: 1;"><option value="AM">오전</option><option value="PM">오후</option></select>
+                <select id="sch-hour" class="input" style="flex: 1;">${Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}">${i + 1}시</option>`).join('')}</select>
+                <select id="sch-minute" class="input" style="flex: 1;"><option value="00">00분</option><option value="10">10분</option><option value="20">20분</option><option value="30">30분</option><option value="40">40분</option><option value="50">50분</option></select>
+              </div>
+            </div>
+            <div class="input-group">
+              <label class="label">장소</label>
+              <input type="text" id="sch-place" class="input" placeholder="예: 서울대학병원">
+            </div>
+            <div class="input-group">
+              <label class="label">메모 (챙길 것)</label>
+              <input type="text" id="sch-memo" class="input" placeholder="예: 보험증, 물병">
+            </div>
+            <div style="display: flex; gap: 10px;">
+              <button id="btn-cancel-add" class="btn btn-secondary" style="flex: 1;">취소</button>
+              <button id="btn-save-schedule" class="btn btn-primary" style="flex: 1;">저장</button>
+            </div>
+          </div>
+          <div id="schedule-list"></div>
+        </div>
+      `,
+            init: () => {
+                const listContainer = document.getElementById('schedule-list');
+                const form = document.getElementById('add-schedule-form');
+                const btnAdd = document.getElementById('btn-add-schedule');
+                const btnCancel = document.getElementById('btn-cancel-add');
+                const btnSave = document.getElementById('btn-save-schedule');
+                const inpId = document.getElementById('sch-id');
+                const inpDate = document.getElementById('sch-date');
+                const inpAmPm = document.getElementById('sch-ampm');
+                const inpHour = document.getElementById('sch-hour');
+                const inpMinute = document.getElementById('sch-minute');
+                const inpPlace = document.getElementById('sch-place');
+                const inpMemo = document.getElementById('sch-memo');
+                btnAdd.addEventListener('click', () => openForm());
+                btnCancel.addEventListener('click', () => closeForm());
+                btnSave.addEventListener('click', () => {
+                    const date = inpDate.value;
+                    if (!date) return alert('날짜를 선택해주세요.');
+                    const event = {
+                        id: inpId.value || Date.now().toString(),
+                        date,
+                        time: `${inpAmPm.value} ${inpHour.value}:${inpMinute.value}`,
+                        place: inpPlace.value,
+                        memo: inpMemo.value
+                    };
+                    window.KeeMe.Store.addSchedule(event);
+                    closeForm();
+                    renderList();
+                });
+                function openForm(editItem = null) {
+                    form.classList.remove('hidden');
+                    btnAdd.classList.add('hidden');
+                    document.getElementById('form-title').textContent = editItem ? '일정 수정하기' : '새 일정 적기';
+                    if (editItem) {
+                        inpId.value = editItem.id;
+                        inpDate.value = editItem.date;
+                        inpPlace.value = editItem.place;
+                        inpMemo.value = editItem.memo;
+                        const [ap, timeStr] = editItem.time.split(' ');
+                        const [h, m] = timeStr.split(':');
+                        inpAmPm.value = ap;
+                        inpHour.value = parseInt(h).toString();
+                        inpMinute.value = m;
+                    } else {
+                        inpId.value = '';
+                        inpDate.valueAsDate = new Date();
+                        inpPlace.value = '';
+                        inpMemo.value = '';
+                    }
+                }
+                function closeForm() {
+                    form.classList.add('hidden');
+                    btnAdd.classList.remove('hidden');
+                }
+                function renderList() {
+                    const schedule = window.KeeMe.Store.getSchedule();
+                    if (schedule.length === 0) {
+                        listContainer.innerHTML = `<p class="text-center" style="margin-top: 50px; color: #999;">등록된 일정이 없어요.</p>`;
+                        return;
+                    }
+                    listContainer.innerHTML = schedule.map(item => `
+            <div class="card schedule-item" data-id="${item.id}" style="cursor: pointer; border: 1px solid #eee;">
+              <div style="display: flex; justify-content: space-between;">
+                <div style="font-weight: bold; color: var(--color-primary); font-size: 1.2rem;">
+                    ${item.date} <span style="font-size: 1rem; color: #333;">${item.time}</span>
+                </div>
+                <div style="font-size: 0.9rem; color: #aaa;">수정하려면 터치</div>
+              </div>
+              <div style="margin-top: 10px; font-weight: bold; font-size: 1.1rem;">
+                 ${item.place ? `📍 ${item.place}` : '장소 미정'}
+              </div>
+              <div style="margin-top: 5px; font-size: 1rem; color: #555;">
+                 📝 ${item.memo}
+              </div>
+            </div>
+          `).join('');
+                    document.querySelectorAll('.schedule-item').forEach(el => {
+                        el.addEventListener('click', () => {
+                            const item = schedule.find(s => s.id === el.dataset.id);
+                            if (item) openForm(item);
+                        });
+                    });
+                    if (window.renderIcons) window.renderIcons();
+                }
+                renderList();
+                if (window.renderIcons) window.renderIcons();
+            }
+        };
+
+        /* --- js/pages/shopping.js --- */
+        window.KeeMe.Pages.Shopping = {
+            render: () => `
+        <div class="shopping-container fade-in">
+          <h2 style="margin-bottom: 20px;">장보기 메모 🛒</h2>
+          <div class="scroll-tabs" style="display: flex; gap: 10px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 20px;">
+            <button class="btn-tab active" data-cat="market">시장/마트</button>
+            <button class="btn-tab" data-cat="dept">백화점</button>
+            <button class="btn-tab" data-cat="custom1" id="tab-custom1">단골가게1</button>
+            <button class="btn-tab" data-cat="custom2" id="tab-custom2">단골가게2</button>
+          </div>
+          <div id="cat-name-editor" style="margin-bottom: 15px; display: none;">
+             <label style="font-size: 0.9rem; color: #666;">가게 이름 바꾸기:</label>
+             <div style="display: flex; gap: 5px;">
+               <input type="text" id="cat-name-input" class="input" style="padding: 5px;">
+               <button id="btn-save-cat-name" class="btn btn-secondary" style="padding: 5px 10px;">저장</button>
+             </div>
+          </div>
+          <div class="input-group" style="background: #fff; padding: 15px; border-radius: 12px; border: 2px solid #ddd;">
+            <div style="margin-bottom: 10px;">
+                <label style="font-size: 0.9rem; color: #666; margin-bottom: 5px; display: block;">살 물건</label>
+                <input type="text" id="shop-input" class="input" placeholder="예: 우유, 두부" style="width: 100%; font-size: 1.3rem; padding: 15px;">
+            </div>
+            <div style="display: flex; gap: 10px;">
+               <div style="flex: 1;">
+                  <label style="font-size: 0.9rem; color: #666; margin-bottom: 5px; display: block;">가격 / 메모</label>
+                  <input type="text" id="shop-price" class="input" placeholder="예: 2개, 3000원" style="width: 100%; font-size: 1.1rem; padding: 12px;">
+               </div>
+               <button id="btn-add-shop" class="btn btn-primary" style="width: auto; padding: 0 25px;">
+                 <i data-lucide="plus"></i> 추가
+               </button>
+            </div>
+          </div>
+          <div id="shopping-list" style="padding-bottom: 50px; margin-top: 20px;"></div>
+        </div>
+      `,
+            init: () => {
+                let currentCat = 'market';
+                const listContainer = document.getElementById('shopping-list');
+                const inputName = document.getElementById('shop-input');
+                const inputPrice = document.getElementById('shop-price');
+                const btnAdd = document.getElementById('btn-add-shop');
+                const catNames = JSON.parse(localStorage.getItem('keeme_cat_names')) || { 'custom1': '단골가게1', 'custom2': '단골가게2' };
+                const updateTabLabels = () => {
+                    document.getElementById('tab-custom1').textContent = catNames.custom1;
+                    document.getElementById('tab-custom2').textContent = catNames.custom2;
+                };
+                updateTabLabels();
+                document.querySelectorAll('.btn-tab').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        document.querySelectorAll('.btn-tab').forEach(b => {
+                            b.classList.remove('active'); b.style.backgroundColor = 'transparent'; b.style.color = '#666'; b.style.border = '1px solid #ccc';
+                        });
+                        btn.classList.add('active'); btn.style.backgroundColor = 'var(--color-primary)'; btn.style.color = 'white'; btn.style.border = 'none';
+                        currentCat = btn.dataset.cat;
+                        const editor = document.getElementById('cat-name-editor');
+                        if (currentCat.startsWith('custom')) {
+                            editor.style.display = 'block'; document.getElementById('cat-name-input').value = catNames[currentCat];
+                        } else { editor.style.display = 'none'; }
+                        renderList();
+                    });
+                    if (btn.classList.contains('active')) {
+                        btn.style.backgroundColor = 'var(--color-primary)'; btn.style.color = 'white'; btn.style.border = 'none';
+                    } else {
+                        btn.style.borderRadius = '20px'; btn.style.padding = '8px 16px'; btn.style.border = '1px solid #ccc';
+                    }
+                });
+                document.getElementById('btn-save-cat-name').addEventListener('click', () => {
+                    const newName = document.getElementById('cat-name-input').value;
+                    if (newName && currentCat.startsWith('custom')) {
+                        catNames[currentCat] = newName; localStorage.setItem('keeme_cat_names', JSON.stringify(catNames)); updateTabLabels();
+                    }
+                });
+                btnAdd.addEventListener('click', addItem);
+                inputName.addEventListener('keypress', (e) => { if (e.key === 'Enter') addItem(); });
+                function addItem() {
+                    const text = inputName.value; if (!text) return;
+                    if (window.KeeMe.Store.addShoppingItem) {
+                        window.KeeMe.Store.addShoppingItem({ id: Date.now().toString(), category: currentCat, text, price: inputPrice.value, done: false, createdAt: Date.now() });
+                        inputName.value = ''; inputPrice.value = ''; inputName.focus(); renderList();
+                    } else { alert('저장 기능에 오류가 있습니다.'); }
+                }
+                function renderList() {
+                    const allItems = window.KeeMe.Store.getShoppingList();
+                    const catItems = allItems.filter(i => i.category === currentCat);
+                    catItems.sort((a, b) => { if (a.done === b.done) return b.createdAt - a.createdAt; return a.done ? 1 : -1; });
+                    if (catItems.length === 0) { listContainer.innerHTML = `<p class="text-center" style="margin-top: 30px; color: #999;">리스트가 비어있어요.</p>`; return; }
+                    listContainer.innerHTML = catItems.map(item => `
+            <div class="card shopping-item ${item.done ? 'done' : ''}" data-id="${item.id}" style="display: flex; align-items: center; padding: 15px; opacity: ${item.done ? 0.6 : 1}; background: ${item.done ? '#f9f9f9' : 'white'};">
+              <div class="shop-check" style="margin-right: 15px;">${item.done ? `<i data-lucide="check-square" color="var(--color-primary)"></i>` : `<i data-lucide="square" color="#666"></i>`}</div>
+              <div style="flex: 1;"><div style="font-size: 1.2rem; font-weight: 500; text-decoration: ${item.done ? 'line-through' : 'none'};">${item.text}</div>${item.price ? `<div style="font-size: 0.9rem; color: #888;">${item.price}</div>` : ''}</div>
+              <button class="btn-icon btn-delete" data-id="${item.id}" style="padding: 10px;"><i data-lucide="trash-2" color="${item.done ? '#aaa' : '#e74c3c'}"></i></button>
+            </div>
+          `).join('');
+                    document.querySelectorAll('.shopping-item').forEach(el => {
+                        el.addEventListener('click', (e) => {
+                            if (e.target.closest('.btn-delete')) return;
+                            window.KeeMe.Store.toggleShoppingItem(el.dataset.id); renderList();
+                        });
+                    });
+                    document.querySelectorAll('.btn-delete').forEach(btn => {
+                        btn.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            if (confirm('이 항목을 정말 삭제할까요?')) { window.KeeMe.Store.deleteShoppingItem(btn.dataset.id); renderList(); }
+                        });
+                    });
+                    if (window.renderIcons) window.renderIcons();
+                }
+                renderList();
+                if (window.renderIcons) window.renderIcons();
+            }
+        };
+
+        /* --- js/pages/bucketlist.js --- */
+        window.KeeMe.Pages.BucketList = {
+            render: () => `
+        <div class="bucket-container fade-in">
+          <h2 style="margin-bottom: 20px;">버킷리스트 ✨</h2>
+          <p style="margin-bottom: 20px;">가고 싶은 곳, 먹고 싶은 것들을 적어보세요.</p>
+          <div class="input-group">
+            <input type="text" id="bucket-input" class="input" placeholder="나의 소원 적기">
+            <button id="btn-add-bucket" class="btn btn-primary mt-lg">추가하기</button>
+          </div>
+          <div id="bucket-list"></div>
+        </div>
+      `,
+            init: () => {
+                const list = document.getElementById('bucket-list');
+                const input = document.getElementById('bucket-input');
+                const btn = document.getElementById('btn-add-bucket');
+                btn.addEventListener('click', () => {
+                    const val = input.value;
+                    if (val) {
+                        const current = window.KeeMe.Store.state.bucket || [];
+                        current.push({ text: val, id: Date.now() });
+                        window.KeeMe.Store.save(window.KeeMe.Store.keyBucket, current);
+                        input.value = '';
+                        render();
+                    }
+                });
+                function render() {
+                    const items = window.KeeMe.Store.state.bucket || [];
+                    list.innerHTML = items.map(i => `<div class="card" style="padding: 20px; font-size: 1.2rem;">⭐ ${i.text}</div>`).join('');
+                }
+                render();
+            }
+        };
+
+        /* --- js/app.js --- */
+        window.renderIcons = function () { if (window.lucide) { window.lucide.createIcons(); } };
+
+        /* --- js/router.js --- */
+        (function () {
+            const routes = {
+                'home': window.KeeMe.Pages.Home,
+                'onboarding': window.KeeMe.Pages.Onboarding,
+                'schedule': window.KeeMe.Pages.Schedule,
+                'shopping': window.KeeMe.Pages.Shopping,
+                'bucketlist': window.KeeMe.Pages.BucketList
+            };
+            class Router {
+                constructor() {
+                    window.addEventListener('hashchange', () => this.handleRoute());
+                    window.addEventListener('load', () => this.handleRoute());
+                    setTimeout(() => this.handleRoute(), 100);
+                }
+                handleRoute() {
+                    let hash = window.location.hash.slice(1) || 'home';
+                    const user = window.KeeMe.Store.getUser();
+                    if (!user && hash !== 'onboarding') {
+                        window.location.hash = 'onboarding';
+                        return;
+                    }
+                    const page = routes[hash] || routes['home'];
+                    if (!page) return;
+                    const appContainer = document.getElementById('main-content');
+                    appContainer.innerHTML = page.render();
+                    if (page.init) page.init();
+                    this.updateNav(hash);
+                }
+                updateNav(hash) {
+                    const nav = document.getElementById('bottom-nav');
+                    if (hash === 'onboarding') {
+                        nav.classList.add('hidden');
+                    } else {
+                        nav.classList.remove('hidden');
+                        document.querySelectorAll('.nav-item').forEach(el => {
+                            el.classList.remove('active');
+                            if (el.dataset.page === hash) el.classList.add('active');
+                        });
+                    }
+                }
+            }
+            window.KeeMe.Router = new Router();
+        })();
+    </script>
+</body>
+
+</html>
